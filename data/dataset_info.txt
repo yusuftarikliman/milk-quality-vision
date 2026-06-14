@@ -1,0 +1,48 @@
+Milk Quality Vision - Dataset Information
+=========================================
+
+Task
+----
+Binary image classification of milk alcohol-test plates:
+  - positive : coagulated / spoiled milk (reject)
+  - negative : clean / healthy milk (accept)
+
+Source
+------
+Photos of alcohol stability test plates captured at an industrial dairy
+facility (smartphone camera, varied lighting and angles). The samples were
+collected over roughly 3 months from multiple independent sources (different
+drivers / milk deliveries) and transferred in bulk, which is why many image
+files share similar timestamps in their names. They are therefore independent
+samples, not consecutive frames of a single recording. Plate regions are
+auto-cropped from the raw photos by the Stage 1 YOLOv8 detector
+(src/crop_pipeline.py) before classification.
+
+Classification dataset (v3) statistics
+--------------------------------------
+  train/positive : 333 images
+  train/negative : 284 images
+  val/positive   :  84 images
+  val/negative   :  72 images
+  Total          : 773 images (~80/20 train/val split)
+
+Class balance: the set is slightly skewed toward the positive (coagulated)
+class, which is acceptable given that the cost of missing a spoiled sample
+(false negative) is the primary concern of this project.
+
+Preparation pipeline
+--------------------
+  1. crop_pipeline.py      -> auto-crop plates from raw photos
+  2. auto_labeler.py       -> pre-sort crops by predicted class (human-verified)
+  3. remove_duplicates.py  -> MD5-based exact-duplicate removal
+                              (exact dedup is sufficient because the samples are
+                              independent; there are no near-duplicate burst
+                              frames that could leak between train and val)
+  4. data_splitter.py      -> seeded (seed=42) shuffled ~80/20 train/val split,
+                              so the split is reproducible
+
+Note
+----
+The full dataset and raw image batches are excluded from version control
+(see .gitignore) due to size. data/sample_images/ contains a few example
+images for quick testing.
